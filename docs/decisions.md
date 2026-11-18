@@ -159,6 +159,26 @@
   audio can drive it if we ever bridge it. Not wired into the pipeline; interactive
   use only for now. VID-4.
 
+## Engagement tuning (2026-11-18, VID-7)
+- Reworked the n8n script prompts in "Somewhere Still - Make a Short (core)" (6OJOrTk7H5gvZpJp)
+  to raise Shorts reach WITHOUT changing the calm cozy identity (identity is a tone/pacing
+  property, not a structural one - oracle call). Backup:
+  /workspace/shorts-data/tmp/workflow-backup-6OJOrTk7H5gvZpJp-20261118-engagement.json.
+  Changes: (1) hooks front-load the payoff - history hook now states the strange fact plainly
+  in the first line (was "hint without explaining why"), memory hook puts the vivid detail in
+  the first five words, and scene-1 PLACE must show the hook object up close (no slow empty-room
+  open); (2) every script ends on a LOOP that echoes the hook, scene-5 PLACE mirrors scene-1;
+  (3) history "no comment question" rule removed -> optional soft question every 2nd-3rd video,
+  loop always; (4) length 35-42s/95-115w -> 30-38s/70-90w (13-18 words/part), Check-brief word
+  gate loosened 85-135 -> 55-105; (5) Make-brief now emits a two-part SEARCHABLE title (concrete
+  subject first) + a search_terms[] array; (6) YouTube description rebuilt from topical title +
+  hook line + sign-off + rotating hashtags from search_terms (was identical boilerplate).
+  Validated (n8n_validate_workflow: 0 errors) and dry-ran both prompts on gemini-2.5-flash.
+  Uploads still privacyStatus=private (human flips live) - unchanged.
+- Measurement loop pending SERVER-16: read-only YouTube Analytics API (reuse existing
+  "YouTube - Somewhere Still" OAuth client + add yt-analytics.readonly scope; needs human
+  browser consent). Tune length/hooks on real averageViewPercentage once wired.
+
 ## Not decided yet
 - Final colours and fonts. Scene template list for the cozy style.
 - Whether a stickman style variant makes sense for Somewhere Still or stays an
