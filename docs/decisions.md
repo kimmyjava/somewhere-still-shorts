@@ -175,6 +175,16 @@
   hook line + sign-off + rotating hashtags from search_terms (was identical boilerplate).
   Validated (n8n_validate_workflow: 0 errors) and dry-ran both prompts on gemini-2.5-flash.
   Uploads still privacyStatus=private (human flips live) - unchanged.
+- Visual director (image prompt, same workflow) got the matching open-frame treatment on
+  2026-11-18: rule 2 now makes scene 1 (the frame seen in the first second) show the exact
+  story object the opening narration is about, placed clearly and well lit, so the hook reads
+  without sound - with an explicit "keep it calm and still, never busy or dramatic" guard so it
+  does not drift from the brand. Shot-order (rule 3), empty-scene (rule 6) and the one-sentence
+  20-35 word limit (rule 8) are untouched. The worker (shorts/images.py) is unchanged: it still
+  wraps every bg_prompt in STYLE_TEXTS ("cozy"/"storybook") + STYLE_SUFFIX and renders via
+  Cloudflare Workers AI @cf/black-forest-labs/flux-2-klein-4b at 768x1344, caching by
+  prompt+ref+style hash in <SHORTS_DATA_ROOT>/bg-library/ (USE_STYLE_REF=False: style comes
+  from text, picture refs leaked furniture into scenes). Rollback: n8n local version 8 (id 561).
 - Measurement loop pending SERVER-16: read-only YouTube Analytics API (reuse existing
   "YouTube - Somewhere Still" OAuth client + add yt-analytics.readonly scope; needs human
   browser consent). Tune length/hooks on real averageViewPercentage once wired.
