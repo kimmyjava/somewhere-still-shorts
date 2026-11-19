@@ -29,7 +29,7 @@ from shorts.film import film_updates, presenter_poses, scene_times
 from shorts.images import (ImageError, LIBRARY, MODEL, USE_STYLE_REF, bg_name, data_root, get_bg,
                            library_ref)
 from shorts.look import PALETTE, cozy_captions_html, cozy_scene_html
-from shorts.music import mix_command, pick_track
+from shorts.music import is_christmas_topic, mix_command, pick_track
 from shorts.runner import StepError, run
 from shorts.timing import align, fallback_timed_words, load_whisper_words, transcribe
 from shorts.tts.base import VoiceSpec
@@ -327,9 +327,14 @@ def main(argv=None):
             _log_step(logs, "k-music", note)
             shutil.copy2(no_music_video, final)
             return final
-        track = pick_track(args.music_dir, brief.music, brief.slug)
+        mood = brief.music
+        if is_christmas_topic(brief.title, *(s.narration for s in brief.scenes)):
+            mood = "christmas"
+            _log_step(logs, "k-music-mood", f"christmas topic detected - mood {brief.music!r} -> 'christmas'")
+            print(f"christmas topic detected - using 'christmas' music (was {brief.music!r})", flush=True)
+        track = pick_track(args.music_dir, mood, brief.slug)
         if track is None:
-            note = f"no music in {args.music_dir} for mood {brief.music!r} (or calm) - using the video without music"
+            note = f"no music in {args.music_dir} for mood {mood!r} (or calm) - using the video without music"
             print(f"WARNING: {note}", flush=True)
             _log_step(logs, "k-music", note)
             shutil.copy2(no_music_video, final)
@@ -342,7 +347,7 @@ def main(argv=None):
         mix[0] = _find_tool("ffmpeg")
         run(mix, cwd=job, log_path=logs / "k-mix.log", timeout_s=1800)
         (job / "music.txt").write_text(track.name, encoding="utf-8")
-        _log_step(logs, "k-music", f"track={track.name} duration={duration:.2f}s")
+        _log_step(logs, "k-music", f"track={track.name} mood={mood} duration={duration:.2f}s")
         return final
 
     final = _timed("k-music", music)

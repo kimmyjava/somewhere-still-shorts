@@ -1,9 +1,28 @@
 """Background music: pick a mood track (stable per slug) and duck it under the voice with ffmpeg."""
 import hashlib
+import re
 from pathlib import Path
 
 MUSIC_LUFS = -30
 EXTENSIONS = (".mp3", ".m4a", ".wav")
+
+# Topic words that make a Short festive. Matched case-insensitively on whole words
+# across the brief title and every scene narration.
+CHRISTMAS_WORDS = (
+    "christmas", "christmassy", "xmas", "santa", "santas", "father christmas",
+    "saint nick", "st nick", "kris kringle", "festive", "yule", "yuletide",
+    "nativity", "advent", "mistletoe", "reindeer", "sleigh", "tinsel",
+    "north pole", "stocking stuffer", "christmas eve", "noel",
+)
+_CHRISTMAS_RE = re.compile(
+    r"\b(?:" + "|".join(re.escape(w) for w in CHRISTMAS_WORDS) + r")\b",
+    re.IGNORECASE,
+)
+
+
+def is_christmas_topic(*texts: str) -> bool:
+    """True when any of the given texts (title, narration, ...) names a christmas topic."""
+    return any(_CHRISTMAS_RE.search(t) for t in texts if t)
 
 
 def _by_mood(music_dir: Path, mood: str) -> list[Path]:

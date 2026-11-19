@@ -1,7 +1,7 @@
 """Fast music tests: pick_track determinism/fallback and mix_command shape (no real ffmpeg)."""
 from pathlib import Path
 
-from shorts.music import MUSIC_LUFS, mix_command, pick_track
+from shorts.music import MUSIC_LUFS, is_christmas_topic, mix_command, pick_track
 
 
 def make_music_dir(tmp_path, *names):
@@ -46,6 +46,45 @@ def test_all_supported_extensions_considered(tmp_path):
     track = pick_track(d, "calm", "x")
     assert track is not None
     assert track.name in {"calm-1.mp3", "calm-2.wav", "calm-10.m4a"}
+
+
+def test_christmas_topic_detected_in_title():
+    assert is_christmas_topic("The quietest Christmas morning", "a cup of cocoa") is True
+
+
+def test_christmas_topic_detected_in_narration_only():
+    assert is_christmas_topic("A calm winter story", "Santa left the porch light on") is True
+
+
+def test_christmas_topic_matches_varied_words():
+    for word in ("xmas", "festive", "mistletoe", "reindeer", "yuletide", "Christmas Eve"):
+        assert is_christmas_topic(f"something about {word} today") is True, word
+
+
+def test_christmas_topic_is_word_bounded():
+    # substrings inside unrelated words must not trigger
+    assert is_christmas_topic("the pharmacist adventures in a scubadvent class") is False
+    assert is_christmas_topic("a noelle sang softly") is False
+
+
+def test_non_christmas_topic_not_detected():
+    assert is_christmas_topic("Why old kettles whistle", "steam and warm mornings") is False
+
+
+def test_christmas_topic_ignores_empty_texts():
+    assert is_christmas_topic("", None or "", "calm evening walk") is False
+
+
+def test_christmas_mood_picks_christmas_tracks(tmp_path):
+    d = make_music_dir(tmp_path, "calm-01.mp3", "christmas-01.mp3", "christmas-02.mp3")
+    track = pick_track(d, "christmas", "snowy-porch")
+    assert track is not None and track.name.startswith("christmas-")
+
+
+def test_christmas_mood_falls_back_to_calm_when_absent(tmp_path):
+    d = make_music_dir(tmp_path, "calm-01.mp3")
+    track = pick_track(d, "christmas", "snowy-porch")
+    assert track is not None and track.name == "calm-01.mp3"
 
 
 def test_mix_command_contents():

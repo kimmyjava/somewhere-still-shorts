@@ -116,6 +116,18 @@
   required. Files live in C:/shorts/music named <mood>-NN.mp3 (not in git). The worker picks by
   slug hash (shorts/music.py, own ffmpeg mix - vendor master-audio.py is NOT used), normalises the
   track to -30 LUFS, sidechain-ducks it under the voice, final mix -14 LUFS.
+- Christmas music (2026-11-19, VID): the worker auto-overrides the brief mood to "christmas"
+  when the topic is festive, so christmas Shorts get seasonal background music without n8n
+  having to set it. Detection is shorts/music.py is_christmas_topic(): a case-insensitive
+  whole-word regex (CHRISTMAS_WORDS: christmas/xmas/santa/festive/yule/nativity/advent/
+  mistletoe/reindeer/sleigh/noel/... ) run over the brief title AND every scene narration,
+  wired in tools/make_short.py before pick_track (logs step k-music-mood on a hit). It only
+  changes the mood; pick_track still falls back to calm if no christmas-*.mp3 exist, so it
+  degrades gracefully. Tracks are already in place: christmas-01/02/03.mp3 ship in the repo
+  (assets/music/, tracked via the !assets/music/*.mp3 gitignore allow) and are present in the
+  server music dir /workspace/shorts-data/music/ (SHORTS_DATA_ROOT, the --music-dir default),
+  so festive videos get seasonal music with no extra setup. Word match is boundary-safe
+  (noelle/advent-in-adventure do not trigger). Unit-tested in tests/test_music.py.
 
 ## Gateway
 - Local job gateway: FastAPI (tools/gateway.py); auth: X-API-Key header compared against the
