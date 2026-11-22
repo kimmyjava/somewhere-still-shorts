@@ -32,7 +32,9 @@ Scripts are written by n8n (remote) BEFORE the job reaches this worker.
   branch; off-Windows timing uses whisper.cpp through the pinned hyperframes CLI.
 - Kill timed-out renders with: taskkill /T /F /PID <pid> (Windows).
 - No secrets in code, logs or tests. Read them from environment variables.
-  Server secrets live in /config/opencode/shorts-gateway.env (outside the repo).
+  Server secrets live in /config/opencode/shorts-gateway.env (outside the repo;
+  intentionally NOT behind the varlock broker — the gateway is trusted code
+  running outside the proxied session).
 - Voicebox stays on loopback (127.0.0.1:17493 on the laptop; the server container
   resolves it through SHORTS_VOICEBOX_URL, still host-local). Never add code that
   exposes it.
