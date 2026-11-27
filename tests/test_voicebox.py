@@ -90,12 +90,12 @@ def test_health_false_on_connection_error():
 
 
 def test_env_overrides_base_url_engine_and_model(monkeypatch):
-    monkeypatch.setenv("SHORTS_VOICEBOX_URL", "http://192.168.8.184:17493/")
+    monkeypatch.setenv("SHORTS_VOICEBOX_URL", "http://192.0.2.10:17493/")
     monkeypatch.setenv("SHORTS_VOICE_ENGINE", "kokoro")
     monkeypatch.setenv("SHORTS_VOICE_MODEL_SIZE", "")
     from shorts.tts.voicebox import env_base_url, env_engine, env_model_size
 
-    assert env_base_url() == "http://192.168.8.184:17493/"
+    assert env_base_url() == "http://192.0.2.10:17493/"
     assert env_engine() == "kokoro"
     assert env_model_size() is None
     # explicit constructor argument still wins over the environment
